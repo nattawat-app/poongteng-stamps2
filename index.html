@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>บัตรสะสมแต้ม – พุงเต่ง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans Thai', system-ui, sans-serif; }
+    .stamp { width: 46px; height: 46px; }
+    .stamp.filled { background: #f97316; color: white; }
+    .stamp:not(.filled) { background: #fff7ed; color: #fb923c; border: 2px dashed #fdba74; }
+    .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,.06); }
+  </style>
+</head>
+<body class="bg-orange-50 min-h-screen">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="flex items-center justify-between gap-4 mb-6">
+      <div class="flex flex-col">
+        <h1 class="text-2xl md:text-3xl font-bold text-orange-600">บัตรสะสมแต้ม – พุงเต่ง</h1>
+        <span class="mt-1 text-sm text-gray-600">สะสมครบ 5 แก้ว รับฟรี 1 แก้วทันที</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-orange-700 font-semibold bg-orange-100 px-3 py-1 rounded-full">
+          ซื้อครบ 5 แก้ว = ฟรี 1 แก้ว
+        </span>
+        <!-- เปิดด้วยแฮช #admin หรือ #customer เพื่อเข้าหน้าเฉพาะ -->
+        <a href="#admin" id="linkAdmin"
+           class="text-sm px-3 py-1 rounded-full bg-gray-800 text-white hidden">
+          ไปหน้าเจ้าของร้าน
+        </a>
+        <a href="#customer" id="linkCustomer"
+           class="text-sm px-3 py-1 rounded-full bg-emerald-700 text-white hidden">
+          ไปหน้าลูกค้า
+        </a>
+      </div>
+    </header>
+
+    <!-- ===== โหมดลูกค้า (Customer Mode) – สแกน/กรอกเบอร์เพื่อ "ดูแต้มเท่านั้น" ===== -->
+    <section id="customerMode" class="card-shadow bg-white rounded-2xl p-6 hidden">
+      <div class="text-center">
+        <h2 class="text-xl font-bold text-orange-600 mb-1">เช็กแต้มของคุณ</h2>
+        <p class="text-sm text-gray-600 mb-6">
+          ใส่เบอร์โทรเพื่อดูจำนวนแก้วที่สะสมและสิทธิ์แลกของฟรี •
+          <b>ลูกค้าไม่สามารถกดเพิ่มแต้มเองได้</b> (พนักงานร้านเป็นผู้กดให้)
+        </p>
+      </div>
+      <div class="max-w-xl mx-auto grid gap-4">
+        <div class="grid md:grid-cols-3 gap-3 items-end">
+          <div class="md:col-span-2">
+            <label class="text-sm font-semibold">เบอร์โทรลูกค้า *</label>
+            <input id="k_phone" type="tel" placeholder="เช่น 0812345678"
+              class="w-full mt-1 px-4 py-3 text-lg rounded-2xl border focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          </div>
+          <button id="k_view"
+            class="h-14 md:h-full rounded-2xl bg-emerald-600 text-white text-lg font-bold hover:bg-emerald-700">
+            ดูแต้ม
+          </button>
+        </div>
+
+        <div id="k_result" class="hidden bg-orange-50 border border-orange-200 rounded-2xl p-4"></div>
+      </div>
+    </section>
+
+    <!-- ===== โหมดเจ้าของร้าน (Admin) – จัดการเต็มรูปแบบ ===== -->
+    <section id="adminMode">
+      <!-- Customer Search / Create -->
+      <section class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="md:col-span-2 card-shadow bg-white rounded-2xl p-4">
+          <h2 class="font-semibold text-lg mb-3">ค้นหา/เพิ่มลูกค้า</h2>
+          <div class="grid md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="text-sm font-semibold">เบอร์โทรลูกค้า *</label>
+              <input id="phone" type="tel" placeholder="เช่น 0812345678"
+                class="w-full mt-1 px-3 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            </div>
+            <div>
+              <label class="text-sm font-semibold">ชื่อลูกค้า (ไม่บังคับ)</label>
+              <input id="name" type="text" placeholder="ชื่อเล่น/ชื่อจริง"
+                class="w-full mt-1 px-3 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            </div>
+            <div class="flex gap-2">
+              <button id="btnLoad"
+                class="px-4 py-2 rounded-xl font-semibold bg-orange-600 text-white w-full hover:bg-orange-700">
+                ค้นหา / เปิดบัตร
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-gray-500 mt-2">
+            * ใช้เบอร์โทรเป็นรหัสลูกค้า ถ้าไม่เคยมี ระบบจะเปิดบัตรใหม่ให้อัตโนมัติ
+          </p>
+        </div>
+
+        <div class="card-shadow bg-white rounded-2xl p-4">
+          <h2 class="font-semibold mb-2">ตั้งค่า & สำรองข้อมูล</h2>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <input id="pinInput" class="px-3 py-2 rounded-xl border w-40" placeholder="ตั้ง PIN (เช่น 11)" />
+              <button id="savePin" class="px-4 py-2 rounded-xl font-semibold bg-gray-800 text-white">
+                บันทึก PIN
+              </button>
+            </div>
+            <button id="btnExport"
+              class="px-4 py-2 rounded-xl font-semibold bg-gray-800 text-white hover:bg-black">
+              ดาวน์โหลดข้อมูล (JSON)
+            </button>
+            <label
+              class="px-4 py-2 rounded-xl font-semibold bg-gray-200 text-gray-700 text-center cursor-pointer">
+              นำเข้าไฟล์ JSON
+              <input id="fileImport" type="file" accept="application/json" class="hidden" />
+            </label>
+            <p class="text-xs text-gray-500">
+              ระบบบันทึกข้อมูลไว้ในเครื่องผ่าน LocalStorage • ใช้ปุ่มดาวน์โหลด/นำเข้าเพื่อย้ายเครื่องหรือสำรองข้อมูล
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Customer Card -->
+      <section id="activeCard" class="hidden card-shadow bg-white rounded-2xl p-4 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-xl text-orange-600" id="cName">-</h2>
+            <p class="text-sm text-gray-600">เบอร์: <span id="cPhone">-</span></p>
+          </div>
+          <div class="text-sm bg-orange-100 text-orange-700 font-semibold px-3 py-1 rounded-full">
+            แต้มรวม: <span id="cTotal">0</span> | ของแถม: <span id="cRewards">0</span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 mt-4">
+          <div class="md:col-span-2 bg-orange-50 rounded-2xl p-4">
+            <h3 class="font-semibold mb-2">ความคืบหน้าบัตรรอบนี้ (0–5)</h3>
+            <div id="stamps" class="flex flex-wrap gap-2"></div>
+            <p class="text-xs text-gray-500 mt-2">
+              ครบ 5 แต้ม แลกฟรี 1 แก้ว และคงแต้มส่วนเกินไว้
+            </p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="btnAdd"
+              class="px-4 py-2 rounded-xl font-semibold bg-orange-600 text-white hover:bg-orange-700">
+              +1 ซื้อเพิ่ม 1 แก้ว
+            </button>
+            <button id="btnRedeem"
+              class="px-4 py-2 rounded-xl font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40"
+              disabled>
+              แลกฟรี 1 แก้ว (หัก 5 แต้ม)
+            </button>
+            <button id="btnUndo"
+              class="px-4 py-2 rounded-xl font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">
+              ย้อนกลับ 1 รายการ
+            </button>
+            <button id="btnDelete"
+              class="px-4 py-2 rounded-xl font-semibold bg-red-50 text-red-600 hover:bg-red-100">
+              ลบลูกค้ารายนี้
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h3 class="font-semibold mb-2">ประวัติรายการ</h3>
+          <ul id="history" class="text-sm space-y-1 max-h-48 overflow-auto"></ul>
+        </div>
+      </section>
+
+      <!-- Customer List -->
+      <section class="card-shadow bg-white rounded-2xl p-4">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h2 class="font-semibold">ลูกค้าทั้งหมด</h2>
+          <input id="search" class="px-3 py-2 rounded-xl border" placeholder="ค้นหาชื่อ/เบอร์" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="text-left text-gray-500">
+                <th class="py-2">เบอร์</th>
+                <th class="py-2">ชื่อ</th>
+                <th class="py-2">แต้ม</th>
+                <th class="py-2">ของแถม</th>
+                <th class="py-2">อัปเดต</th>
+                <th class="py-2"></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+
+<script>
+  // ----- Storage & Config -----
+  const LS_KEY = 'pt_loyalty_customers_v1';
+  const PIN_KEY = 'pt_loyalty_pin_v1';
+  const now = () => new Date().toISOString();
+
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveAll(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+  function getPin() { return localStorage.getItem(PIN_KEY) || '11'; } // ค่าเริ่มต้น 11
+  function setPin(v) { localStorage.setItem(PIN_KEY, String(v || '11')); }
+
+  function normalizePhone(p) {
+    if (!p) return '';
+    const digits = ('' + p).replace(/\D/g, '');
+    if (digits.length === 9 && digits[0] !== '0') return '0' + digits; // เติม 0 ถ้าถูกตัด
+    return digits;
+  }
+
+  function getOrCreateCustomer(phone, name) {
+    const db = loadAll();
+    const key = normalizePhone(phone);
+    if (!key) return null;
+    if (!db[key]) {
+      db[key] = {
+        phone: key,
+        name: name?.trim() || '-',
+        points: 0,
+        rewards: 0,
+        history: [],
+        updatedAt: now(),
+        lastOps: []
+      };
+      saveAll(db);
+    } else if (name && name.trim() && db[key].name === '-') {
+      db[key].name = name.trim();
+      saveAll(db);
+    }
+    return db[key];
+  }
+
+  function updateCustomer(c) {
+    const db = loadAll();
+    c.updatedAt = now();
+    db[c.phone] = c;
+    saveAll(db);
+  }
+  function deleteCustomer(phone) {
+    const db = loadAll();
+    delete db[phone];
+    saveAll(db);
+  }
+
+  // ----- Helpers -----
+  const el = (id) => document.getElementById(id);
+  function fmtTime(iso) {
+    const d = new Date(iso);
+    return d.toLocaleString('th-TH');
+  }
+
+  // ----- Admin rendering -----
+  const activeWrap = el('activeCard');
+  const stampsEl = el('stamps');
+  const histEl = el('history');
+  let active = null;
+
+  function renderActive() {
+    if (!active) { activeWrap.classList.add('hidden'); return; }
+    activeWrap.classList.remove('hidden');
+    el('cName').textContent = active.name || '-';
+    el('cPhone').textContent = active.phone;
+    el('cTotal').textContent = active.points;
+    el('cRewards').textContent = active.rewards;
+
+    const remainder = active.points % 5;
+    stampsEl.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const d = document.createElement('div');
+      d.className = 'stamp rounded-full flex items-center justify-center font-bold ' + (i <= remainder ? 'filled' : '');
+      d.textContent = i <= remainder ? '✓' : i;
+      stampsEl.appendChild(d);
+    }
+    el('btnRedeem').disabled = active.points < 5;
+
+    histEl.innerHTML = '';
+    [...active.history].reverse().forEach(h => {
+      const li = document.createElement('li');
+      li.textContent =
+        `${fmtTime(h.t)} – ${
+          h.type === 'add'
+            ? '+1 แก้ว'
+            : (h.type === 'redeem' ? 'แลกฟรี 1 แก้ว (-5)' : 'แก้ไข')
+        }${h.note ? ' • ' + h.note : ''}`;
+      histEl.appendChild(li);
+    });
+
+    renderTable();
+  }
+
+  function renderTable() {
+    const db = loadAll();
+    const q = el('search').value?.trim().toLowerCase();
+    const rows = Object.values(db)
+      .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
+      .filter(c => !q || (c.phone.includes(q) || (c.name || '').toLowerCase().includes(q)));
+    const body = el('tableBody');
+    body.innerHTML = '';
+    rows.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="py-2 pr-4">${c.phone}</td>
+        <td class="py-2 pr-4">${c.name || '-'}</td>
+        <td class="py-2 pr-4 font-semibold">${c.points}</td>
+        <td class="py-2 pr-4">${c.rewards}</td>
+        <td class="py-2 pr-4 text-gray-500">${fmtTime(c.updatedAt || new Date().toISOString())}</td>
+        <td class="py-2">
+          <button class="px-3 py-1 rounded-lg bg-orange-100 text-orange-700" data-open="${c.phone}">
+            เปิด
+          </button>
+        </td>`;
+      body.appendChild(tr);
+    });
+
+    body.querySelectorAll('[data-open]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        active = loadAll()[btn.getAttribute('data-open')];
+        renderActive();
+      });
+    });
+  }
+
+  // ----- Admin: actions -----
+  el('btnLoad').addEventListener('click', () => {
+    const phone = normalizePhone(el('phone').value);
+    if (!phone) { alert('กรอกเบอร์โทรลูกค้าก่อนค่ะ'); return; }
+    const name = el('name').value;
+    active = getOrCreateCustomer(phone, name);
+    renderActive();
+  });
+
+  el('btnAdd').addEventListener('click', () => {
+    if (!active) return;
+    active.lastOps.push(JSON.stringify(active));
+    active.points += 1;
+    active.history.push({ t: now(), type: 'add' });
+    updateCustomer(active);
+    renderActive();
+    if (active.points % 5 === 0) {
+      setTimeout(() => {
+        if (confirm('ครบ 5 แต้มแล้ว ต้องการแลกฟรี 1 แก้วเลยไหม?')) {
+          redeem();
+        }
+      }, 50);
+    }
+  });
+
+  function redeem() {
+    if (!active || active.points < 5) return;
+    active.lastOps.push(JSON.stringify(active));
+    active.points -= 5;
+    active.rewards += 1;
+    active.history.push({ t: now(), type: 'redeem' });
+    updateCustomer(active);
+    renderActive();
+  }
+
+  el('btnRedeem').addEventListener('click', redeem);
+
+  el('btnUndo').addEventListener('click', () => {
+    if (!active || !active.lastOps.length) return alert('ยังไม่มีรายการก่อนหน้า');
+    const prev = JSON.parse(active.lastOps.pop());
+    active = prev;
+    updateCustomer(active);
+    renderActive();
+  });
+
+  el('btnDelete').addEventListener('click', () => {
+    if (!active) return;
+    if (!confirm('ลบลูกค้ารายนี้ออกจากระบบใช่ไหม?')) return;
+    deleteCustomer(active.phone);
+    active = null;
+    renderActive();
+  });
+
+  el('search').addEventListener('input', renderTable);
+
+  // ----- PIN settings -----
+  el('pinInput').value = getPin();
+  el('savePin').addEventListener('click', () => {
+    setPin(el('pinInput').value || '11');
+    alert('บันทึก PIN แล้ว');
+  });
+
+  // ----- Customer view-only actions -----
+  function kioskShow(msg, ok = true) {
+    const r = el('k_result');
+    r.classList.remove('hidden');
+    r.classList.toggle('border-red-200', !ok);
+    r.classList.toggle('border-emerald-200', ok);
+    r.innerHTML = msg;
+  }
+
+  el('k_view').addEventListener('click', () => {
+    const phone = normalizePhone(el('k_phone').value);
+    if (!phone) return kioskShow('<div class="text-red-600 font-semibold">กรอกเบอร์โทรก่อนนะ</div>', false);
+    const db = loadAll();
+    const user = db[phone];
+    if (!user) {
+      return kioskShow(`
+        <div class="text-gray-700">
+          ยังไม่พบข้อมูลการสะสมแต้มสำหรับเบอร์นี้<br/>
+          กรุณาแจ้งพนักงานที่เคาน์เตอร์เพื่อเริ่มบัตรสะสมแต้ม
+        </div>`, true);
+    }
+    const remain = user.points % 5;
+    const need = 5 - remain;
+    kioskShow(`
+      <div class="text-emerald-700 font-bold text-lg">
+        ${user.name && user.name !== '-' ? user.name : phone}
+      </div>
+      <div class="mt-1 text-gray-800">
+        แต้มสะสมปัจจุบัน: <b>${user.points}</b> แต้ม
+      </div>
+      <div class="text-gray-700">
+        สิทธิ์ของแถมสะสม: <b>${user.rewards}</b> แก้ว
+      </div>
+      <div class="mt-2">
+        รอบปัจจุบันมี <b>${remain}</b>/5 • เหลืออีก <b>${need === 5 ? 0 : need}</b> แต้ม เพื่อรับฟรี 1 แก้ว
+      </div>
+      <div class="mt-3 text-xs text-gray-500">
+        หมายเหตุ: ลูกค้าไม่สามารถกดเพิ่มแต้มเองได้ พนักงานร้านจะเป็นผู้กดให้เท่านั้น
+      </div>
+    `, true);
+  });
+
+  // ----- Mode / Routing -----
+  const admin = document.getElementById('adminMode');
+  const cust = document.getElementById('customerMode');
+  const linkAdmin = document.getElementById('linkAdmin');
+  const linkCustomer = document.getElementById('linkCustomer');
+
+  function showAdminOnly() {
+    admin.classList.remove('hidden');
+    cust.classList.add('hidden');
+    linkAdmin.classList.add('hidden');
+    linkCustomer.classList.add('hidden');
+  }
+  function showCustomerOnly() {
+    cust.classList.remove('hidden');
+    admin.classList.add('hidden');
+    linkAdmin.classList.add('hidden');
+    linkCustomer.classList.add('hidden');
+  }
+  function showBoth() {
+    admin.classList.remove('hidden');
+    cust.classList.add('hidden');
+    linkAdmin.classList.remove('hidden');
+    linkCustomer.classList.remove('hidden');
+  }
+
+  function route() {
+    const h = (location.hash || '').toLowerCase();
+    if (h === '#customer') return showCustomerOnly();
+    if (h === '#admin') return showAdminOnly();
+    // default: โหมดสาธิต แสดงทั้ง admin + ปุ่มลิงก์
+    return showBoth();
+  }
+  window.addEventListener('hashchange', route);
+
+  // ---------- Self Tests (run with ?test=1) ----------
+  (function runSelfTests() {
+    const params = new URLSearchParams(location.search);
+    if (params.get('test') !== '1') return;
+
+    const results = [];
+    const log = (ok, msg) => {
+      results.push({ ok, msg });
+      if (!ok) console.error('[TEST FAIL]', msg);
+      else console.log('[TEST OK]', msg);
+    };
+
+    // backup & clear
+    const backup = localStorage.getItem(LS_KEY);
+    localStorage.removeItem(LS_KEY);
+
+    try {
+      // Test 1: create and add points
+      let c = getOrCreateCustomer('081-234-5678', 'ทดสอบ');
+      log(!!c && c.points === 0, 'สร้างลูกค้าใหม่แต้มเริ่มต้น 0');
+      c.points += 1; updateCustomer(c);
+      c = loadAll()[c.phone];
+      log(c.points === 1, 'เพิ่มแต้มแล้วเป็น 1');
+
+      // Test 2: modulo progress and redeem (5 แต้ม)
+      c.points = 7; updateCustomer(c); // จำลองให้มี 7 แต้ม
+      c = loadAll()[c.phone];
+      log(c.points === 7, 'ตั้งค่าแต้มเป็น 7 สำเร็จ');
+      active = c; // attach to UI var for redeem()
+      redeem(); // -5, reward +1
+      c = loadAll()[c.phone];
+      log(c.points === 2 && c.rewards === 1, 'แลกฟรีหัก 5 เหลือ 2 แต้ม และรางวัล +1');
+
+    } catch (e) {
+      log(false, 'เกิดข้อผิดพลาดระหว่างทดสอบ: ' + e.message);
+    } finally {
+      // restore
+      if (backup !== null) localStorage.setItem(LS_KEY, backup);
+      else localStorage.removeItem(LS_KEY);
+      console.log('TEST RESULTS:', results);
+      alert(results.every(r => r.ok) ? '✅ SELF-TEST PASSED' : '❌ SOME TESTS FAILED – ดูคอนโซล');
+    }
+  })();
+
+  // initial render
+  renderTable();
+  route();
+</script>
+</body>
+</html>
